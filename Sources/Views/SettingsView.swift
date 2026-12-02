@@ -23,9 +23,9 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 SectionHeaderView(title: "Keys", icon: "keyboard")
-                ModifierPickerRow()
-                MoveModifierPickerRow()
-                DirectionKeysRow()
+                ModifierPickerRow().highlightsWhenFlashed(.navigate)
+                MoveModifierPickerRow().highlightsWhenFlashed(.move)
+                DirectionKeysRow().highlightsWhenFlashed(.directionKeys)
                 StageConfirmModeRow()
             }
 
@@ -193,11 +193,11 @@ private struct ShortcutList: View {
 
     var body: some View {
         VStack(spacing: 5) {
-            row("Focus window", navigate, keys.leftRightLabel)
-            row("Move window", move, keys.leftRightLabel)
-            row("Pick a stage", navigate, keys.upDownLabel)
-            row("Jump to stage", navigate, "1–9")
-            row("Resize window", navigate, "+ −")
+            row("Focus window", navigate, keys.leftRightLabel, madeFrom: [.navigate, .directionKeys])
+            row("Move window", move, keys.leftRightLabel, madeFrom: [.navigate, .move, .directionKeys])
+            row("Pick a stage", navigate, keys.upDownLabel, madeFrom: [.navigate, .directionKeys])
+            row("Jump to stage", navigate, "1–9", madeFrom: [.navigate])
+            row("Resize window", navigate, "+ −", madeFrom: [.navigate])
             recorderRow("Previous stage", configStore.binding(\.effectivePreviousStageShortcut), owner: .previousStage)
             recorderRow("Cycle tiling mode", configStore.binding(\.effectiveCycleTilingModeShortcut), owner: .cycleMode)
             ForEach(TilingMode.allCases.filter { config.shortcut(toggling: $0) != nil }, id: \.self) { mode in
@@ -216,12 +216,18 @@ private struct ShortcutList: View {
         ModifierKey.allCases.filter(modifiers.contains).map(\.symbol).joined()
     }
 
-    private func row(_ title: String, _ modifiers: String, _ key: String) -> some View {
-        HStack(spacing: 8) {
-            rowTitle(title)
-            Spacer(minLength: 4)
-            KeyHint(modifiers: modifiers, key: key)
+    private func row(_ title: String, _ modifiers: String, _ key: String, madeFrom sources: Set<ShortcutSource>) -> some View {
+        Button { ShortcutSourceHighlight.shared.flash(sources) } label: {
+            HStack(spacing: 8) {
+                rowTitle(title)
+                Spacer(minLength: 4)
+                KeyHint(modifiers: modifiers, key: key)
+            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .help("Made from the Keys settings above")
     }
 
     private func recorderRow(_ title: String, _ shortcut: Binding<KeyShortcut?>, owner: ShortcutOwner) -> some View {
