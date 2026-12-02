@@ -31,6 +31,13 @@ enum StageLayout {
         }
     }
 
+    static func retileCurrentStage() {
+        let allWindows = StageWindows.visibleSortedLeftToRight()
+        guard let focused = allWindows.first(where: { $0.id == StageWindows.focusedWindowID() }) ?? allWindows.first else { return }
+        let windows = StageOrders.ordered(windowsOnSameScreen(as: focused, among: allWindows).tileable)
+        arrange(windows, besides: StageStrip.closest(to: focused.frame))
+    }
+
     private static func refitWindowsThatRefusedToShrink(_ targets: [(window: StageWindow, frame: CGRect)]) {
         let landed = targets.map { $0.window.element.frame ?? $0.frame }
         guard let refitted = MinimumWidthRefit.refit(targets: targets.map(\.frame), landed: landed, gap: gap) else { return }

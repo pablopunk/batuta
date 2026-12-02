@@ -77,7 +77,10 @@ struct TilingView: View {
                     title: "Don't cover Stage Manager",
                     subtitle: "Tile beside the thumbnails",
                     icon: "sidebar.left",
-                    isOn: Binding(get: { settings.leaveRoomForStageManager }, set: { isOn in updateSettings { $0.leaveRoomForStageManager = isOn } })
+                    isOn: Binding(get: { settings.leaveRoomForStageManager }, set: { isOn in
+                        updateSettings { $0.leaveRoomForStageManager = isOn }
+                        StageLayout.retileCurrentStage()
+                    })
                 )
 
                 PreferenceToggleRow(
