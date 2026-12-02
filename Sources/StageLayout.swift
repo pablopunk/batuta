@@ -7,7 +7,7 @@ private let timingLog = Logger(subsystem: "com.pablopunk.batuta", category: "tim
 @MainActor
 enum StageLayout {
     private static let gap: CGFloat = 12
-    private static let fallbackStripWidth: CGFloat = 130
+    private static let fallbackStripWidth: CGFloat = 260
     static var onArranged: (([StageWindow]) -> Void)?
 
     static func arrange(_ windowsOnAnyScreen: [StageWindow], besides strip: StageStrip?) {
@@ -104,12 +104,11 @@ enum StageLayout {
     }
 
     /// The screen's visible frame, in top-left coordinates, minus the side where Stage Manager lives when room is left for it.
-    /// Tiles may cover the outer half of the thumbnails: macOS keeps the strip on screen when a window overlaps it there.
     private static func usableArea(on screen: NSScreen, leavingRoom: Bool, besides strip: StageStrip?) -> CGRect {
         let visible = screen.visibleFrame.convertedFromAppKit.insetBy(dx: gap, dy: gap)
         guard leavingRoom else { return visible }
         let isOnLeftEdge = strip?.isOnLeftEdge ?? true
-        let measuredWidth = strip.flatMap { $0.items.isEmpty ? nil : $0 }.map { isOnLeftEdge ? $0.thumbnailsFrame.midX - visible.minX : visible.maxX - $0.thumbnailsFrame.midX }
+        let measuredWidth = strip.flatMap { $0.items.isEmpty ? nil : $0 }.map { isOnLeftEdge ? $0.thumbnailsFrame.maxX - visible.minX : visible.maxX - $0.thumbnailsFrame.minX }
         let stripWidth = stripRoom.width(measured: measuredWidth, onScreen: stripRoomKey(screen, isOnLeftEdge: isOnLeftEdge), fallback: fallbackStripWidth)
 
         if isOnLeftEdge {
