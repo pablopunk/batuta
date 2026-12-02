@@ -1,37 +1,62 @@
 import CoreGraphics
+import Foundation
 
-/// The window order each stage was last tiled in. Coming back to a stage with the same windows needs no tiling,
-/// which also keeps any size the person changed by hand; when windows joined or left, the known ones keep their order.
+/// The window order stages were last tiled in. Coming back to a stage with the same windows needs no tiling,
+/// which also keeps any size the person changed by hand. Every window keeps its place in one sequence, so windows
+/// that joined, left or moved to another stage never reorder the ones that stayed. Both survive restarts of Batuta.
 @MainActor
 enum StageOrders {
-    private static var orders: [[CGWindowID]] = []
+    private static let sequenceKey = "stageOrderSequence"
+    private static let tiledStagesKey = "stageOrderTiledStages"
+    private static let rememberedWindowLimit = 300
+    private static let rememberedStageLimit = 50
+
+    static var defaults: UserDefaults = .standard
+    private static var sequence: [CGWindowID] = loadSequence()
+    private static var tiledStages: [[CGWindowID]] = loadTiledStages()
 
     static func remember(_ windows: [StageWindow]) {
         let ids = windows.map(\.id)
         let idSet = Set(ids)
-        orders.removeAll { !idSet.isDisjoint(with: $0) }
-        orders.append(ids)
+        sequence = Array((sequence.filter { !idSet.contains($0) } + ids).suffix(rememberedWindowLimit))
+        tiledStages.removeAll { !idSet.isDisjoint(with: $0) }
+        tiledStages = Array((tiledStages + [ids]).suffix(rememberedStageLimit))
+        save()
     }
 
     static func swap(_ first: CGWindowID, _ second: CGWindowID) {
-        guard let index = orders.firstIndex(where: { $0.contains(first) && $0.contains(second) }),
-              let a = orders[index].firstIndex(of: first), let b = orders[index].firstIndex(of: second) else { return }
-        orders[index].swapAt(a, b)
+        guard let a = sequence.firstIndex(of: first), let b = sequence.firstIndex(of: second) else { return }
+        sequence.swapAt(a, b)
+        save()
     }
 
     static func isTiledAlready(_ windows: [StageWindow]) -> Bool {
         let idSet = Set(windows.map(\.id))
-        return orders.contains { Set($0) == idSet }
+        return tiledStages.contains { Set($0) == idSet }
     }
 
     static func ordered(_ windows: [StageWindow]) -> [StageWindow] {
-        let byID = Dictionary(windows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        guard let known = orders.max(by: { overlap($0, byID) < overlap($1, byID) }), overlap(known, byID) > 0 else { return windows }
-        let knownIDs = Set(known)
-        return known.compactMap { byID[$0] } + windows.filter { !knownIDs.contains($0.id) }
+        let place = Dictionary(sequence.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let known = windows.compactMap { window in place[window.id].map { (window, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
+        return known + windows.filter { place[$0.id] == nil }
     }
 
-    private static func overlap(_ order: [CGWindowID], _ byID: [CGWindowID: StageWindow]) -> Int {
-        order.filter { byID[$0] != nil }.count
+    static func forgetEverything() {
+        sequence = []
+        tiledStages = []
+        save()
+    }
+
+    private static func save() {
+        defaults.set(sequence.map(Int.init), forKey: sequenceKey)
+        defaults.set(tiledStages.map { $0.map(Int.init) }, forKey: tiledStagesKey)
+    }
+
+    private static func loadSequence() -> [CGWindowID] {
+        (defaults.array(forKey: sequenceKey) as? [Int])?.map(CGWindowID.init) ?? []
+    }
+
+    private static func loadTiledStages() -> [[CGWindowID]] {
+        (defaults.array(forKey: tiledStagesKey) as? [[Int]])?.map { $0.map(CGWindowID.init) } ?? []
     }
 }
