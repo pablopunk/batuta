@@ -110,7 +110,7 @@ final class StageNavigator {
     }
 
     /// Stage Manager puts the stage you left at the top of the strip.
-    func openLastStage() {
+    func openPreviousStage() {
         guard !isPickingStage else { return }
         openStage(number: 1)
     }

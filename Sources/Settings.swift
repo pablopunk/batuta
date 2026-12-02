@@ -116,8 +116,8 @@ struct BatutaConfig: Codable, Equatable {
     var cycleTilingModeShortcut: KeyShortcut?
     var cycleTilingModeShortcutIsCleared = false
     /// Nil follows the navigate modifiers with Tab.
-    var lastStageShortcut: KeyShortcut?
-    var lastStageShortcutIsCleared = false
+    var previousStageShortcut: KeyShortcut?
+    var previousStageShortcutIsCleared = false
     /// Keyed by mode name. Each shortcut toggles that mode on the current stage. None by default.
     var modeShortcuts: [String: KeyShortcut] = [:]
 
@@ -160,8 +160,8 @@ struct BatutaConfig: Codable, Equatable {
         cycleTilingModeShortcut = try container.decodeIfPresent(KeyShortcut.self, forKey: .cycleTilingModeShortcut)
         cycleTilingModeShortcutIsCleared = try container.decodeIfPresent(Bool.self, forKey: .cycleTilingModeShortcutIsCleared) ?? false
         modeShortcuts = try container.decodeIfPresent([String: KeyShortcut].self, forKey: .modeShortcuts) ?? [:]
-        lastStageShortcut = try container.decodeIfPresent(KeyShortcut.self, forKey: .lastStageShortcut)
-        lastStageShortcutIsCleared = try container.decodeIfPresent(Bool.self, forKey: .lastStageShortcutIsCleared) ?? false
+        previousStageShortcut = try container.decodeIfPresent(KeyShortcut.self, forKey: .previousStageShortcut)
+        previousStageShortcutIsCleared = try container.decodeIfPresent(Bool.self, forKey: .previousStageShortcutIsCleared) ?? false
     }
 
     /// The window counts a tiling section of the file sets itself, which a legacy top-level layout must not replace.
@@ -196,14 +196,14 @@ struct BatutaConfig: Codable, Equatable {
         KeyShortcut(keyCode: KeyShortcut.space, keyLabel: "Space", modifiers: modifiers)
     }
 
-    var effectiveLastStageShortcut: KeyShortcut? {
+    var effectivePreviousStageShortcut: KeyShortcut? {
         get {
-            guard !lastStageShortcutIsCleared else { return nil }
-            return lastStageShortcut ?? KeyShortcut(keyCode: KeyShortcut.tab, keyLabel: "⇥", modifiers: modifiers)
+            guard !previousStageShortcutIsCleared else { return nil }
+            return previousStageShortcut ?? KeyShortcut(keyCode: KeyShortcut.tab, keyLabel: "⇥", modifiers: modifiers)
         }
         set {
-            lastStageShortcut = newValue
-            lastStageShortcutIsCleared = newValue == nil
+            previousStageShortcut = newValue
+            previousStageShortcutIsCleared = newValue == nil
         }
     }
 

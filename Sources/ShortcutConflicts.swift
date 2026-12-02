@@ -3,7 +3,7 @@ import CoreGraphics
 /// Which recorder a shortcut belongs to, so it is not reported as taken by itself.
 enum ShortcutOwner: Equatable {
     case cycleMode
-    case lastStage
+    case previousStage
     case mode(TilingMode)
 }
 
@@ -13,7 +13,7 @@ enum ShortcutConflicts {
         if let builtIn = HotkeyTap.builtInAction(forKeyCode: shortcut.keyCode, flags: shortcut.eventFlags) { return builtIn }
         let config = ConfigStore.shared.config
         if owner != .cycleMode, config.effectiveCycleTilingModeShortcut?.isSameKeys(as: shortcut) == true { return "Cycle mode" }
-        if owner != .lastStage, config.effectiveLastStageShortcut?.isSameKeys(as: shortcut) == true { return "Last stage" }
+        if owner != .previousStage, config.effectivePreviousStageShortcut?.isSameKeys(as: shortcut) == true { return "Previous stage" }
         let otherMode = TilingMode.allCases.first { mode in
             owner != .mode(mode) && config.shortcut(toggling: mode)?.isSameKeys(as: shortcut) == true
         }

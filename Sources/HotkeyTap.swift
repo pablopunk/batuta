@@ -30,7 +30,7 @@ final class HotkeyTap {
     var onDirection: ((Direction) -> Void)?
     var onMoveDirection: ((Direction) -> Void)?
     var onCycleTilingMode: (() -> Void)?
-    var onLastStage: (() -> Void)?
+    var onPreviousStage: (() -> Void)?
     var onToggleTilingMode: ((TilingMode) -> Void)?
     var onStageNumber: ((Int) -> Void)?
     var onResize: ((_ grows: Bool) -> Void)?
@@ -132,9 +132,9 @@ final class HotkeyTap {
             return true
         }
 
-        if !picking, ConfigStore.shared.config.effectiveLastStageShortcut?.matches(keyCode: keyCode, flags: event.flags) == true {
+        if !picking, ConfigStore.shared.config.effectivePreviousStageShortcut?.matches(keyCode: keyCode, flags: event.flags) == true {
             swallowedKeyCodes.insert(keyCode)
-            if !isKeyRepeat { onLastStage?() }
+            if !isKeyRepeat { onPreviousStage?() }
             return true
         }
 

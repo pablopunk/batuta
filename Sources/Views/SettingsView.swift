@@ -199,9 +199,9 @@ private struct ShortcutList: View {
             row("Jump to stage", navigate, "1–9")
             row("Resize window", navigate, "+ −")
             HStack(spacing: 8) {
-                rowTitle("Last stage")
+                rowTitle("Previous stage")
                 Spacer(minLength: 4)
-                ShortcutRecorder(shortcut: configStore.binding(\.effectiveLastStageShortcut), owner: .lastStage, canClear: true, alignsWithKeyHints: true)
+                ShortcutRecorder(shortcut: configStore.binding(\.effectivePreviousStageShortcut), owner: .previousStage, canClear: true, alignsWithKeyHints: true)
             }
             .help("Goes back to the stage you were in before. Click to change it, Esc clears it.")
             if let cycleShortcut { row("Cycle tiling mode", symbols(cycleShortcut.modifiers), cycleShortcut.keyLabel) }
