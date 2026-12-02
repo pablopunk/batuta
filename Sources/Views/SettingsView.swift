@@ -27,7 +27,6 @@ struct SettingsView: View {
                 MoveModifierPickerRow()
                 DirectionKeysRow()
                 StageConfirmModeRow()
-                LastStageShortcutRow()
             }
 
             Divider().opacity(0.5)
@@ -174,16 +173,6 @@ private struct StageConfirmModeRow: View {
     }
 }
 
-private struct LastStageShortcutRow: View {
-    @ObservedObject private var configStore = ConfigStore.shared
-
-    var body: some View {
-        CaptionedRow(title: "Last stage", icon: "arrow.uturn.backward", caption: "Goes back to the stage you were in before. Press Esc to clear it.") {
-            ShortcutRecorder(shortcut: configStore.binding(\.effectiveLastStageShortcut), owner: .lastStage, canClear: true)
-        }
-    }
-}
-
 struct ConfigFileButton: View {
     var body: some View {
         Button {
@@ -209,7 +198,12 @@ private struct ShortcutList: View {
             row("Pick a stage", navigate, keys.upDownLabel)
             row("Jump to stage", navigate, "1–9")
             row("Resize window", navigate, "+ −")
-            if let lastStageShortcut = config.effectiveLastStageShortcut { row("Last stage", symbols(lastStageShortcut.modifiers), lastStageShortcut.keyLabel) }
+            HStack(spacing: 8) {
+                rowTitle("Last stage")
+                Spacer(minLength: 4)
+                ShortcutRecorder(shortcut: configStore.binding(\.effectiveLastStageShortcut), owner: .lastStage, canClear: true, alignsWithKeyHints: true)
+            }
+            .help("Goes back to the stage you were in before. Click to change it, Esc clears it.")
             if let cycleShortcut { row("Cycle tiling mode", symbols(cycleShortcut.modifiers), cycleShortcut.keyLabel) }
             ForEach(TilingMode.allCases.filter { config.shortcut(toggling: $0) != nil }, id: \.self) { mode in
                 let shortcut = config.shortcut(toggling: mode)!
@@ -231,13 +225,17 @@ private struct ShortcutList: View {
 
     private func row(_ title: String, _ modifiers: String, _ key: String) -> some View {
         HStack(spacing: 8) {
-            Text(title)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            rowTitle(title)
             Spacer(minLength: 4)
             KeyHint(modifiers: modifiers, key: key)
         }
+    }
+
+    private func rowTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
     }
 }
 
