@@ -46,7 +46,7 @@ An Accessibility value Batuta cannot read never makes a window float. The traits
 
 The Laptop settings (`tiling`) apply to every screen. Turn on **Own settings** in the External tab (`externalScreensHaveOwnTiling`) to give external screens their own `externalTiling`.
 
-**Navigate + Space** (change it in the Tiling tab, saved as `cycleTilingModeShortcut`) cycles the current stage to the next mode and tiles it now. Only that stage changes; it keeps the mode until Batuta quits, and other stages keep the default. Each mode can also have its own shortcut (`modeShortcuts`, none by default) that toggles that mode on the current stage: press it again to go back to the mode before. In a recorder, Esc or Delete clears the shortcut.
+**Navigate + Space** (change it in the Tiling tab, saved as `cycleTilingModeShortcut`) cycles the current stage to the next mode and tiles it now. Only that stage changes; it keeps the mode until Batuta quits, and other stages keep the default. Each mode can also have its own shortcut (`modeShortcuts`, none by default) that toggles that mode on the current stage: press it again to go back to the mode before. In a recorder, Esc or Delete clears the shortcut. The Shortcuts list in Settings can change these too.
 
 **Navigate + Tab** (click it in the Shortcuts list to change it, saved as `previousStageShortcut`) switches back to the stage you were in before, which Stage Manager keeps at the top of the strip.
 

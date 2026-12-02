@@ -32,6 +32,7 @@ struct ShortcutRecorder: View {
             .font(.system(size: 11, weight: .semibold, design: .rounded))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
+            .frame(minWidth: alignsWithKeyHints ? KeyHint.width : nil)
             .background(Capsule().fill(isRecording ? Color.accentColor.opacity(0.3) : Color.secondary.opacity(0.15)))
             .contentShape(Capsule())
     }

@@ -198,16 +198,10 @@ private struct ShortcutList: View {
             row("Pick a stage", navigate, keys.upDownLabel)
             row("Jump to stage", navigate, "1–9")
             row("Resize window", navigate, "+ −")
-            HStack(spacing: 8) {
-                rowTitle("Previous stage")
-                Spacer(minLength: 4)
-                ShortcutRecorder(shortcut: configStore.binding(\.effectivePreviousStageShortcut), owner: .previousStage, canClear: true, alignsWithKeyHints: true)
-            }
-            .help("Goes back to the stage you were in before. Click to change it, Esc clears it.")
-            if let cycleShortcut { row("Cycle tiling mode", symbols(cycleShortcut.modifiers), cycleShortcut.keyLabel) }
+            recorderRow("Previous stage", configStore.binding(\.effectivePreviousStageShortcut), owner: .previousStage)
+            recorderRow("Cycle tiling mode", configStore.binding(\.effectiveCycleTilingModeShortcut), owner: .cycleMode)
             ForEach(TilingMode.allCases.filter { config.shortcut(toggling: $0) != nil }, id: \.self) { mode in
-                let shortcut = config.shortcut(toggling: mode)!
-                row("Toggle \(mode.label)", symbols(shortcut.modifiers), shortcut.keyLabel)
+                recorderRow("Toggle \(mode.label)", configStore.shortcutBinding(toggling: mode), owner: .mode(mode))
             }
         }
         .padding(.leading, 28)
@@ -215,7 +209,6 @@ private struct ShortcutList: View {
 
     private var config: BatutaConfig { configStore.config }
     private var keys: DirectionKeys { config.directionKeys }
-    private var cycleShortcut: KeyShortcut? { config.effectiveCycleTilingModeShortcut }
     private var navigate: String { symbols(config.modifiers) }
     private var move: String { symbols(config.modifiers + [config.moveModifier]) }
 
@@ -231,6 +224,14 @@ private struct ShortcutList: View {
         }
     }
 
+    private func recorderRow(_ title: String, _ shortcut: Binding<KeyShortcut?>, owner: ShortcutOwner) -> some View {
+        HStack(spacing: 8) {
+            rowTitle(title)
+            Spacer(minLength: 4)
+            ShortcutRecorder(shortcut: shortcut, owner: owner, canClear: true, alignsWithKeyHints: true)
+        }
+    }
+
     private func rowTitle(_ title: String) -> some View {
         Text(title)
             .font(.system(size: 12))
@@ -243,6 +244,8 @@ private struct ShortcutList: View {
 struct KeyHint: View {
     let modifiers: String
     let key: String
+
+    static let width: CGFloat = 108
 
     var body: some View {
         HStack(spacing: 6) {

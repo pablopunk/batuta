@@ -30,6 +30,13 @@ final class ConfigStore: ObservableObject {
         )
     }
 
+    func shortcutBinding(toggling mode: TilingMode) -> Binding<KeyShortcut?> {
+        Binding(
+            get: { self.config.shortcut(toggling: mode) },
+            set: { shortcut in self.update { $0.modeShortcuts[mode.rawValue] = shortcut } }
+        )
+    }
+
     private var directoryWatcher: DispatchSourceFileSystemObject?
 
     private init() {

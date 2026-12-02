@@ -238,20 +238,13 @@ private struct ModeShortcutRows: View {
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                         Spacer(minLength: 0)
-                        ShortcutRecorder(shortcut: binding(for: mode), owner: .mode(mode), canClear: true)
+                        ShortcutRecorder(shortcut: configStore.shortcutBinding(toggling: mode), owner: .mode(mode), canClear: true)
                     }
                 }
             }
             .padding(.leading, 28)
             .padding(.top, 2)
         }
-    }
-
-    private func binding(for mode: TilingMode) -> Binding<KeyShortcut?> {
-        Binding(
-            get: { configStore.config.shortcut(toggling: mode) },
-            set: { shortcut in configStore.update { $0.modeShortcuts[mode.rawValue] = shortcut } }
-        )
     }
 }
 
