@@ -62,6 +62,16 @@ import Testing
         #expect(config.effectiveCycleTilingModeShortcut == KeyShortcut(keyCode: KeyShortcut.space, keyLabel: "Space", modifiers: [.option]))
     }
 
+    @Test func theLastStageShortcutDefaultsToTabWithTheNavigateModifiers() throws {
+        let config = try decode(#"{"modifiers": ["option"]}"#)
+        #expect(config.effectiveLastStageShortcut == KeyShortcut(keyCode: KeyShortcut.tab, keyLabel: "⇥", modifiers: [.option]))
+    }
+
+    @Test func aClearedLastStageShortcutHasNoShortcut() throws {
+        let config = try decode(#"{"lastStageShortcutIsCleared": true}"#)
+        #expect(config.effectiveLastStageShortcut == nil)
+    }
+
     @Test func aClearedCycleShortcutHasNoShortcut() throws {
         let config = try decode(#"{"cycleTilingModeShortcutIsCleared": true}"#)
         #expect(config.effectiveCycleTilingModeShortcut == nil)
@@ -102,6 +112,7 @@ import Testing
         config.animateWindowMoves = false
         config.showMenuBarIcon = false
         config.cycleTilingModeShortcut = KeyShortcut(keyCode: 3, keyLabel: "F", modifiers: [.option])
+        config.lastStageShortcut = KeyShortcut(keyCode: 50, keyLabel: "`", modifiers: [.command])
         config.modeShortcuts = ["bsp": KeyShortcut(keyCode: 11, keyLabel: "B", modifiers: [.control, .option])]
         let decoded = try JSONDecoder().decode(BatutaConfig.self, from: JSONEncoder().encode(config))
         #expect(decoded == config)

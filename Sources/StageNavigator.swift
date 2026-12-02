@@ -109,6 +109,12 @@ final class StageNavigator {
         StageStrip.open(item)
     }
 
+    /// Stage Manager puts the stage you left at the top of the strip.
+    func openLastStage() {
+        guard !isPickingStage else { return }
+        openStage(number: 1)
+    }
+
     func confirmStage() {
         guard let strip = pickingStrip, strip.items.indices.contains(pickedIndex) else { return }
         let item = strip.items[pickedIndex]

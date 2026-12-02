@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkeyTap.onCycleTilingMode = { [navigator] in navigator.cycleTilingModeOfCurrentStage() }
         hotkeyTap.onToggleTilingMode = { [navigator] in navigator.toggleTilingModeOfCurrentStage($0) }
         hotkeyTap.onStageNumber = { [navigator] in navigator.openStage(number: $0) }
+        hotkeyTap.onLastStage = { [navigator] in navigator.openLastStage() }
         hotkeyTap.onResize = { [navigator] grows in
             navigator.hideStageNumbers()
             grows ? WindowResizeSteps.grow() : WindowResizeSteps.shrink()

@@ -27,6 +27,7 @@ struct SettingsView: View {
                 MoveModifierPickerRow()
                 DirectionKeysRow()
                 StageConfirmModeRow()
+                LastStageShortcutRow()
             }
 
             Divider().opacity(0.5)
@@ -173,6 +174,16 @@ private struct StageConfirmModeRow: View {
     }
 }
 
+private struct LastStageShortcutRow: View {
+    @ObservedObject private var configStore = ConfigStore.shared
+
+    var body: some View {
+        CaptionedRow(title: "Last stage", icon: "arrow.uturn.backward", caption: "Goes back to the stage you were in before. Press Esc to clear it.") {
+            ShortcutRecorder(shortcut: configStore.binding(\.effectiveLastStageShortcut), owner: .lastStage, canClear: true)
+        }
+    }
+}
+
 struct ConfigFileButton: View {
     var body: some View {
         Button {
@@ -198,6 +209,7 @@ private struct ShortcutList: View {
             row("Pick a stage", navigate, keys.upDownLabel)
             row("Jump to stage", navigate, "1–9")
             row("Resize window", navigate, "+ −")
+            if let lastStageShortcut = config.effectiveLastStageShortcut { row("Last stage", symbols(lastStageShortcut.modifiers), lastStageShortcut.keyLabel) }
             if let cycleShortcut { row("Cycle tiling mode", symbols(cycleShortcut.modifiers), cycleShortcut.keyLabel) }
             ForEach(TilingMode.allCases.filter { config.shortcut(toggling: $0) != nil }, id: \.self) { mode in
                 let shortcut = config.shortcut(toggling: mode)!

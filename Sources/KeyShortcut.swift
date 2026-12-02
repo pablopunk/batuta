@@ -7,6 +7,7 @@ struct KeyShortcut: Codable, Equatable {
     var modifiers: [ModifierKey]
 
     static let space: Int64 = 49
+    static let tab: Int64 = 48
 
     var label: String {
         ModifierKey.allCases.filter(modifiers.contains).map(\.symbol).joined() + " " + keyLabel

@@ -115,6 +115,9 @@ struct BatutaConfig: Codable, Equatable {
     /// Nil follows the navigate modifiers with Space.
     var cycleTilingModeShortcut: KeyShortcut?
     var cycleTilingModeShortcutIsCleared = false
+    /// Nil follows the navigate modifiers with Tab.
+    var lastStageShortcut: KeyShortcut?
+    var lastStageShortcutIsCleared = false
     /// Keyed by mode name. Each shortcut toggles that mode on the current stage. None by default.
     var modeShortcuts: [String: KeyShortcut] = [:]
 
@@ -157,6 +160,8 @@ struct BatutaConfig: Codable, Equatable {
         cycleTilingModeShortcut = try container.decodeIfPresent(KeyShortcut.self, forKey: .cycleTilingModeShortcut)
         cycleTilingModeShortcutIsCleared = try container.decodeIfPresent(Bool.self, forKey: .cycleTilingModeShortcutIsCleared) ?? false
         modeShortcuts = try container.decodeIfPresent([String: KeyShortcut].self, forKey: .modeShortcuts) ?? [:]
+        lastStageShortcut = try container.decodeIfPresent(KeyShortcut.self, forKey: .lastStageShortcut)
+        lastStageShortcutIsCleared = try container.decodeIfPresent(Bool.self, forKey: .lastStageShortcutIsCleared) ?? false
     }
 
     /// The window counts a tiling section of the file sets itself, which a legacy top-level layout must not replace.
@@ -189,6 +194,17 @@ struct BatutaConfig: Codable, Equatable {
 
     private var defaultCycleTilingModeShortcut: KeyShortcut {
         KeyShortcut(keyCode: KeyShortcut.space, keyLabel: "Space", modifiers: modifiers)
+    }
+
+    var effectiveLastStageShortcut: KeyShortcut? {
+        get {
+            guard !lastStageShortcutIsCleared else { return nil }
+            return lastStageShortcut ?? KeyShortcut(keyCode: KeyShortcut.tab, keyLabel: "⇥", modifiers: modifiers)
+        }
+        set {
+            lastStageShortcut = newValue
+            lastStageShortcutIsCleared = newValue == nil
+        }
     }
 
     func shortcut(toggling mode: TilingMode) -> KeyShortcut? {
