@@ -1,7 +1,7 @@
 /* Runs in the headless Chrome that generate.mjs starts. It draws the app icon and its review sheet from GLASS_SHAPES. */
 /* global GLASS_SHAPES */
 
-/** The shipped icon's blue, from assets/AppIcon.icon/icon.json. */
+/** The blue of the v0.3 icon. */
 const TILE = ['#3fa2ff', '#1167e8'];
 const GLASS = [
   [0, '#ffffff'],
@@ -113,6 +113,20 @@ function paintBackGlow(context) {
   context.fillRect(0, 0, 100, 100);
 }
 
+/** The edge light of a preview tile. macOS draws its own on the app icon, so the artwork leaves it out. */
+function paintRim(context) {
+  context.beginPath();
+  context.roundRect(0.8, 0.8, 98.4, 98.4, 22.3);
+  context.strokeStyle = gradient(context, [6, 0, 92, 100], [
+    [0, '#ffffffb0'],
+    [0.36, '#d5ebff60'],
+    [0.64, '#a9d4ff2a'],
+    [1, '#cfe8ff80'],
+  ]);
+  context.lineWidth = 1.2;
+  context.stroke();
+}
+
 function paintTile(context) {
   context.fillStyle = gradient(context, [0, 0, 0, 100], [
     [0, TILE[0]],
@@ -132,16 +146,6 @@ function paintTile(context) {
   context.clip();
   paintCornerDots(context);
   context.restore();
-  context.beginPath();
-  context.roundRect(0.8, 0.8, 98.4, 98.4, 22.3);
-  context.strokeStyle = gradient(context, [6, 0, 92, 100], [
-    [0, '#ffffffb0'],
-    [0.36, '#d5ebff60'],
-    [0.64, '#a9d4ff2a'],
-    [1, '#cfe8ff80'],
-  ]);
-  context.lineWidth = 1.2;
-  context.stroke();
 }
 
 /** Drawn at 1024 and halved step by step, so the fine dots average instead of aliasing at small sizes. */
@@ -156,6 +160,7 @@ function appIcon(size, rounded) {
   }
   paintTile(context);
   for (const shape of GLASS_SHAPES) paintGlassShape(context, shape);
+  if (rounded) paintRim(context);
   let current = large;
   while (current.width > size) {
     const next = makeCanvas(Math.max(size, current.width / 2), Math.max(size, current.width / 2));
@@ -204,7 +209,7 @@ function reviewSheet(icons) {
 
 function drawEverything() {
   const icons = Object.fromEntries(SIZES.map((size) => [size, appIcon(size, true)]));
-  const art = { sheet: reviewSheet(icons), ...Object.fromEntries(SIZES.map((size) => [`icon-${size}`, icons[size]])) };
+  const art = { sheet: reviewSheet(icons), artwork: appIcon(1024, false), ...Object.fromEntries(SIZES.map((size) => [`icon-${size}`, icons[size]])) };
   const output = document.createElement('pre');
   output.id = 'art';
   output.textContent = JSON.stringify(Object.fromEntries(Object.entries(art).map(([name, canvas]) => [name, canvas.toDataURL('image/png')])));

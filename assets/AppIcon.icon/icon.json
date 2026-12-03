@@ -1,86 +1,27 @@
 {
-  "fill" : {
-    "linear-gradient" : [
-      "srgb:0.24706,0.63529,1.00000,1.00000",
-      "srgb:0.06667,0.40392,0.90980,1.00000"
-    ]
-  },
-  "groups" : [
+  "groups": [
     {
-      "blur-material" : 0.5,
-      "layers" : [
+      "layers": [
         {
-          "blend-mode" : "plus-lighter",
-          "fill" : "none",
-          "glass" : true,
-          "image-name" : "baton.png",
-          "name" : "baton",
-          "opacity" : 0.33,
-          "position" : {
-            "scale" : 0.68,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
+          "glass": false,
+          "image-name": "artwork.png",
+          "name": "artwork"
         }
       ],
-      "name" : "Baton",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.4
+      "name": "Artwork",
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.6
-      }
-    },
-    {
-      "layers" : [
-        {
-          "image-name" : "window-front.png",
-          "name" : "window-front"
-        },
-        {
-          "image-name" : "window-middle.png",
-          "name" : "window-middle"
-        },
-        {
-          "image-name" : "window-back.png",
-          "name" : "window-back"
-        }
-      ],
-      "name" : "Stage",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.4
-      },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.3
-      }
-    },
-    {
-      "layers" : [
-        {
-          "image-name" : "strip.png",
-          "name" : "strip"
-        }
-      ],
-      "name" : "Stage Manager",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.3
-      },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.3
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : [
+  "supported-platforms": {
+    "squares": [
       "macOS"
     ]
   }

@@ -10,6 +10,7 @@ test:
 	swift test
 
 icons:
+	node scripts/brand/generate.mjs
 	bash ./scripts/generate-icons.sh
 
 build-release:

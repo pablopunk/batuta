@@ -1,6 +1,6 @@
 /**
- * Batuta's app icon as glass shapes on a 100-unit tile: the shipped icon's three windows, with the baton upright on the
- * left, where the Stage Manager strip sits.
+ * Batuta's app icon as glass shapes on a 100-unit tile: the three windows of the v0.3 icon, with the baton upright on
+ * the left, where the Stage Manager strip sits.
  */
 
 function round(value) {
@@ -32,18 +32,18 @@ function roundedRect(left, top, width, height, radius) {
   );
 }
 
-/** The shipped artwork (assets/icon-source) is drawn in an 824-unit view box that starts at 100. */
-const SHIPPED_UNITS_PER_TILE_UNIT = 8.24;
-const fromShipped = (value) => (value - 100) / SHIPPED_UNITS_PER_TILE_UNIT;
+/** The windows and baton keep the geometry of the v0.3 icon, whose artwork used an 824-unit view box starting at 100. */
+const LEGACY_UNITS_PER_TILE_UNIT = 8.24;
+const fromLegacy = (value) => (value - 100) / LEGACY_UNITS_PER_TILE_UNIT;
 
-function shippedRect([x, y, width, height, radius]) {
-  const size = (value) => value / SHIPPED_UNITS_PER_TILE_UNIT;
-  return roundedRect(fromShipped(x), fromShipped(y), size(width), size(height), size(radius));
+function legacyRect([x, y, width, height, radius]) {
+  const size = (value) => value / LEGACY_UNITS_PER_TILE_UNIT;
+  return roundedRect(fromLegacy(x), fromLegacy(y), size(width), size(height), size(radius));
 }
 
-/** Icon Composer draws the shipped baton layer at this scale, about the tile's center. */
-const SHIPPED_BATON_SCALE = 0.68;
-const batonRadius = (strokeWidth) => (strokeWidth / 2 / SHIPPED_UNITS_PER_TILE_UNIT) * SHIPPED_BATON_SCALE;
+/** Icon Composer drew the v0.3 baton layer at this scale, about the tile's center. */
+const LEGACY_BATON_SCALE = 0.68;
+const batonRadius = (strokeWidth) => (strokeWidth / 2 / LEGACY_UNITS_PER_TILE_UNIT) * LEGACY_BATON_SCALE;
 
 function arc(radius, center, from, to, steps = 12) {
   return Array.from({ length: steps + 1 }, function arcStation(_, index) {
@@ -52,7 +52,7 @@ function arc(radius, center, from, to, steps = 12) {
   });
 }
 
-/** The shipped baton: a thick grip and a thin shaft, each a straight line with round ends, as one outline. */
+/** A baton: a thick grip and a thin shaft, each a straight line with round ends, as one outline. */
 function baton(butt, tip, gripEnd, { grip, shaft }) {
   const length = Math.hypot(tip.x - butt.x, tip.y - butt.y);
   const gripLength = Math.hypot(gripEnd.x - butt.x, gripEnd.y - butt.y);
@@ -92,23 +92,23 @@ const WINDOWS = [
 ];
 
 function windowShapes(factor = 1) {
-  const all = bounds(WINDOWS.flatMap(({ rect }) => shippedRect(rect)));
+  const all = bounds(WINDOWS.flatMap(({ rect }) => legacyRect(rect)));
   const middle = { x: (all.left + all.right) / 2, y: (all.top + all.bottom) / 2 };
-  return WINDOWS.map(({ rect, opacity }) => ({ points: scaled(shippedRect(rect), factor, middle), opacity, shadow: true }));
+  return WINDOWS.map(({ rect, opacity }) => ({ points: scaled(legacyRect(rect), factor, middle), opacity, shadow: true }));
 }
 
-/** The shipped baton is 60 units long once Icon Composer scales it, with a grip a quarter of that. */
-const SHIPPED_BATON = { length: 60.2, gripLength: 14.03, grip: batonRadius(80), shaft: batonRadius(44) };
+/** The v0.3 baton was 60 units long once Icon Composer scaled it, with a grip a quarter of that. */
+const LEGACY_BATON = { length: 60.2, gripLength: 14.03, grip: batonRadius(80), shaft: batonRadius(44) };
 
-/** Batons here are a little thicker than the shipped one, which Icon Composer drew at 0.68 of its artwork. */
+/** The baton is a little thicker than the v0.3 one, so it holds up at small sizes. */
 const BATON_THICKNESS = 1.15;
-const GRIP = SHIPPED_BATON.grip * BATON_THICKNESS;
-const SHAFT = SHIPPED_BATON.shaft * BATON_THICKNESS;
+const GRIP = LEGACY_BATON.grip * BATON_THICKNESS;
+const SHAFT = LEGACY_BATON.shaft * BATON_THICKNESS;
 
-/** An upright baton from its butt, with the shipped share of grip. */
+/** An upright baton from its butt, with the v0.3 share of grip. */
 function uprightBaton(butt, length) {
   const tip = { x: butt.x, y: butt.y - length };
-  const gripEnd = { x: butt.x, y: butt.y - (SHIPPED_BATON.gripLength / SHIPPED_BATON.length) * length };
+  const gripEnd = { x: butt.x, y: butt.y - (LEGACY_BATON.gripLength / LEGACY_BATON.length) * length };
   return { points: baton(butt, tip, gripEnd, { grip: GRIP, shaft: SHAFT }), opacity: 0.92, shadow: true, light: [tip.x, tip.y, butt.x, butt.y] };
 }
 
