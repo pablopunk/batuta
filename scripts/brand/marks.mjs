@@ -95,7 +95,6 @@ const WINDOWS = [
   { rect: [500, 385, 320, 218, 30], opacity: 0.8 },
   { rect: [420, 498, 320, 218, 30], opacity: 0.97 },
 ];
-const STRIP_ROWS = [300, 457, 614];
 
 function windowShapes(factor = 1) {
   const all = bounds(WINDOWS.flatMap(({ rect }) => shippedRect(rect)));
@@ -103,33 +102,39 @@ function windowShapes(factor = 1) {
   return WINDOWS.map(({ rect, opacity }) => ({ points: scaled(shippedRect(rect), factor, middle), opacity, shadow: true }));
 }
 
-function stripShapes() {
-  return STRIP_ROWS.flatMap((y) => [
-    { points: shippedRect([200, y, 92, 80, 20]), opacity: 0.55 },
-    { points: shippedRect([236, y + 30, 92, 80, 20]), opacity: 0.95, shadow: true },
-  ]);
-}
+/** The shipped baton is 60 units long once Icon Composer scales it, with a grip a quarter of that. */
+const SHIPPED_BATON = { length: 60.2, gripLength: 14.03, grip: batonRadius(80), shaft: batonRadius(44) };
 
-function batonShape() {
-  const butt = batonPoint(470, 840);
-  const tip = batonPoint(800, 190);
-  const points = baton(butt, tip, batonPoint(547, 688.4), { grip: batonRadius(80), shaft: batonRadius(44) });
+/** Batons here are a little thicker than the shipped one, which Icon Composer drew at 0.68 of its artwork. */
+const BATON_THICKNESS = 1.15;
+const GRIP = SHIPPED_BATON.grip * BATON_THICKNESS;
+const SHAFT = SHIPPED_BATON.shaft * BATON_THICKNESS;
+
+/** A baton from its butt, pointing at `angle` degrees (0 is right, 90 is up), with the shipped share of grip. */
+function batonShape(butt, angle, length) {
+  const along = { x: Math.cos((angle * Math.PI) / 180), y: -Math.sin((angle * Math.PI) / 180) };
+  const reach = (distance) => ({ x: butt.x + along.x * distance, y: butt.y + along.y * distance });
+  const tip = reach(length);
+  const points = baton(butt, tip, reach((SHIPPED_BATON.gripLength / SHIPPED_BATON.length) * length), { grip: GRIP, shaft: SHAFT });
   return { points, opacity: 0.92, shadow: true, light: [tip.x, tip.y, butt.x, butt.y] };
 }
 
+const BATON_GAP = 7;
+
 /**
- * Dots on a grid of PITCH cells. Layers go from back to front, each a list of cell rects [column, row, width, height].
- * A layer hides the cells under the layers in front of it and the ring of cells around them, so shapes never touch.
+ * Dots on a grid of PITCH cells. Layers go from back to front, each a list of cell rects [column, row, width, height];
+ * a rect may sit half a cell off the grid. A layer loses every cell within one cell of the layers in front of it, so
+ * shapes never touch.
  */
 function cellDots(box, layers) {
-  const key = (column, row) => `${column},${row}`;
   const cellsOf = (rects) => rects.flatMap(([column, row, width, height]) => Array.from({ length: width * height }, (_, index) => [column + (index % width), row + Math.floor(index / width)]));
-  const covered = new Set();
+  const nearFront = (front, [column, row]) => front.some(([c, r]) => Math.max(Math.abs(c - column), Math.abs(r - row)) <= 1);
+  const front = [];
   const visible = [];
   for (const rects of layers.toReversed()) {
     const cells = cellsOf(rects);
-    visible.push(...cells.filter(([column, row]) => !covered.has(key(column, row))));
-    for (const [column, row] of cells) for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) covered.add(key(column + dx, row + dy));
+    visible.push(...cells.filter((cell) => !nearFront(front, cell)));
+    front.push(...cells);
   }
   const used = bounds(visible.map(([column, row]) => ({ x: column, y: row })));
   const offset = (first, last) => (box - (last - first) * PITCH - DOT) / 2 + DOT / 2 - first * PITCH;
@@ -137,33 +142,85 @@ function cellDots(box, layers) {
   return { box, dots: visible.map(([column, row]) => ({ x: round(left + column * PITCH), y: round(top + row * PITCH), r: DOT / 2 })) };
 }
 
-function classicDirection() {
+/** A dotted baton on a diagonal: two dots a row through the grip, then one, moving `step` columns a row. */
+function diagonalBaton(butt, rows, gripRows, step, rowStep = -1) {
+  return Array.from({ length: rows }, function batonRow(_, index) {
+    const center = butt.column + index * step;
+    const row = butt.row + index * rowStep;
+    return index < gripRows ? [center - 0.5, row, 2, 1] : [center, row, 1, 1];
+  });
+}
+
+const STACK = { full: [[[0, 0, 6, 4]], [[3, 2, 6, 4]], [[1, 5, 6, 4]]], small: [[[0, 0, 5, 3]], [[3, 2, 5, 3]], [[1, 4, 5, 3]]] };
+
+function windowBox(factor) {
+  return bounds(windowShapes(factor).flatMap(({ points }) => points));
+}
+
+function leftDirection() {
+  const box = windowBox(1.05);
+  const butt = { x: box.left - BATON_GAP - GRIP, y: box.bottom - GRIP };
   return {
-    key: 'classic',
-    name: 'Today’s icon, dotted',
-    note: 'The shipped strip, three windows and baton, as dotted glass on the shipped blue.',
-    glass: centered([...stripShapes(), ...windowShapes(), batonShape()]),
+    key: 'left',
+    name: 'Baton on the left',
+    note: 'Upright, where the Stage Manager strip sits.',
+    glass: centered([...windowShapes(1.05), batonShape(butt, 90, box.bottom - box.top - GRIP - SHAFT)]),
     dots: {
-      full: cellDots(32, [[[0, 1, 2, 2], [0, 4, 2, 2], [0, 7, 2, 2]], [[3, 0, 5, 4]], [[5, 2, 5, 4]], [[3, 5, 5, 4]]]),
-      small: cellDots(26, [[[0, 0, 1, 2], [0, 3, 1, 2], [0, 6, 1, 2]], [[2, 0, 4, 3]], [[4, 2, 4, 3]], [[2, 4, 4, 3]]]),
+      full: cellDots(32, [[[0.5, 0, 1, 6], [0, 6, 2, 3]], [[3, 0, 5, 4]], [[5, 2, 5, 4]], [[3, 5, 5, 4]]]),
+      small: cellDots(26, [[[0.5, 0, 1, 5], [0, 5, 2, 2]], [[3, 0, 4, 3]], [[4, 2, 4, 3]], [[3, 4, 4, 3]]]),
     },
   };
 }
 
-function windowsDirection() {
+function bottomDirection() {
+  const box = windowBox(1.05);
+  const butt = { x: box.left + GRIP, y: box.bottom + BATON_GAP + GRIP };
   return {
-    key: 'windows',
-    name: 'Three windows',
-    note: 'Only the shipped three windows, larger, as dotted glass on the shipped blue.',
-    glass: centered(windowShapes(1.2)),
+    key: 'bottom',
+    name: 'Baton below',
+    note: 'Lying under the windows, grip on the left.',
+    glass: centered([...windowShapes(1.05), batonShape(butt, 0, box.right - box.left - GRIP - SHAFT)]),
     dots: {
-      full: cellDots(32, [[[0, 0, 6, 4]], [[3, 2, 6, 4]], [[1, 5, 6, 4]]]),
-      small: cellDots(26, [[[0, 0, 5, 3]], [[3, 2, 5, 3]], [[1, 4, 5, 3]]]),
+      full: cellDots(32, [[[0, 0, 6, 3]], [[3, 2, 6, 3]], [[1, 4, 6, 3]], [[0, 8, 3, 2], [3, 8.5, 6, 1]]]),
+      small: cellDots(26, [[[2, 0, 6, 3]], [[1, 2, 6, 3]], [[0, 6, 2, 2], [2, 6.5, 6, 1]]]),
     },
   };
 }
 
-export const directions = [classicDirection(), windowsDirection()];
+function acrossDirection() {
+  const box = windowBox(1.2);
+  const center = { x: (box.left + box.right) / 2 + 4, y: (box.top + box.bottom) / 2 };
+  const angle = 63;
+  const length = 72;
+  const butt = { x: center.x - (Math.cos((angle * Math.PI) / 180) * length) / 2, y: center.y + (Math.sin((angle * Math.PI) / 180) * length) / 2 };
+  return {
+    key: 'across',
+    name: 'Baton across',
+    note: 'Over the windows, like today’s icon.',
+    glass: centered([...windowShapes(1.2), batonShape(butt, angle, length)]),
+    dots: {
+      full: cellDots(32, [...STACK.full, diagonalBaton({ column: 0.5, row: 9 }, 10, 3, 1)]),
+      small: cellDots(26, [...STACK.small, diagonalBaton({ column: 0.5, row: 7 }, 8, 2, 1)]),
+    },
+  };
+}
+
+function aboveDirection() {
+  const box = windowBox(1.05);
+  const butt = { x: box.right + 6, y: box.top - 6 };
+  return {
+    key: 'above',
+    name: 'Baton from above',
+    note: 'Held from the top right corner, its tip on the windows.',
+    glass: centered([...windowShapes(1.05), batonShape(butt, 225, 40)]),
+    dots: {
+      full: cellDots(32, [[[0, 3, 5, 3]], [[2, 5, 5, 3]], [[0, 7, 5, 3]], diagonalBaton({ column: 8.5, row: 0 }, 4, 2, -1, 1)]),
+      small: cellDots(26, [[[0, 2, 4, 2]], [[2, 3, 4, 3]], [[0, 5, 4, 3]], diagonalBaton({ column: 6.5, row: 0 }, 3, 1, -1, 1)]),
+    },
+  };
+}
+
+export const directions = [leftDirection(), bottomDirection(), acrossDirection(), aboveDirection()];
 
 /** The smallest dot and the smallest gap between dots, in the mark's own units. */
 export function measure({ dots }) {
