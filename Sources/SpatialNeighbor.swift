@@ -1,7 +1,7 @@
 import CoreGraphics
 
-/// Finds the window next to another one in a direction, so focus and swaps follow what is on screen,
-/// not only the left-to-right order. Windows that line up with the current one win over closer diagonal ones.
+/// Finds the window next to another one in a direction for focus and swaps.
+/// Look straight out from the middle of the facing edge first, then consider partial overlap and diagonals.
 enum SpatialNeighbor {
     private static let minimumStep: CGFloat = 8
 
@@ -20,13 +20,26 @@ enum SpatialNeighbor {
         }
     }
 
-    private static func score(_ candidate: CGRect, from current: CGRect, toward direction: Direction) -> (Int, CGFloat, CGFloat) {
+    private static func score(_ candidate: CGRect, from current: CGRect, toward direction: Direction) -> (Int, CGFloat, CGFloat, CGFloat) {
         let isHorizontal = direction == .left || direction == .right
         let alongAxis = isHorizontal ? abs(candidate.midX - current.midX) : abs(candidate.midY - current.midY)
         let acrossAxis = isHorizontal ? abs(candidate.midY - current.midY) : abs(candidate.midX - current.midX)
-        let linesUp = isHorizontal
-            ? candidate.minY < current.maxY && candidate.maxY > current.minY
-            : candidate.minX < current.maxX && candidate.maxX > current.minX
-        return (linesUp ? 0 : 1, alongAxis, acrossAxis)
+        let currentSpan = isHorizontal ? current.minY...current.maxY : current.minX...current.maxX
+        let candidateSpan = isHorizontal ? candidate.minY...candidate.maxY : candidate.minX...candidate.maxX
+        let center = isHorizontal ? current.midY : current.midX
+        let edgeGap = switch direction {
+        case .left: current.minX - candidate.maxX
+        case .right: candidate.minX - current.maxX
+        case .up: current.minY - candidate.maxY
+        case .down: candidate.minY - current.maxY
+        }
+
+        if candidateSpan.lowerBound < center && center < candidateSpan.upperBound {
+            return (0, max(0, edgeGap), acrossAxis, alongAxis)
+        }
+        if candidateSpan.lowerBound < currentSpan.upperBound && currentSpan.lowerBound < candidateSpan.upperBound {
+            return (1, max(0, edgeGap), acrossAxis, alongAxis)
+        }
+        return (2, alongAxis, acrossAxis, 0)
     }
 }
