@@ -3,6 +3,15 @@
     <channel>
         <title>Batuta</title>
         <item>
+            <title>0.4.0</title>
+            <pubDate>Thu, 03 Dec 2026 15:16:34 +0000</pubDate>
+            <sparkle:version>0.4.0</sparkle:version>
+            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/pablopunk/batuta/releases/download/v0.4.0/Batuta.zip" length="1614481" type="application/octet-stream" sparkle:edSignature="8ETYkZ7j41fTUczqr03e1A3sXSszNtu8aMWKPm31PL6BD47hXjTPobflxwC4/iJPygGohj8BtAkZ8dS/QMXsBA=="/>
+        </item>
+        <item>
             <title>0.3.1</title>
             <pubDate>Thu, 03 Dec 2026 13:25:01 +0000</pubDate>
             <sparkle:version>0.3.1</sparkle:version>
@@ -19,15 +28,6 @@
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://github.com/pablopunk/batuta/releases/download/v0.3.0/Batuta.zip" length="1590157" type="application/octet-stream" sparkle:edSignature="bSt2U4+Q2NkLugHiQjkg+4olq3TIJpaYxSEeblPpe9VuESCM7ZLMRTBH5p94/mqAd6pe2HbE9X1GToRHDc5xAg=="/>
-        </item>
-        <item>
-            <title>0.2.3</title>
-            <pubDate>Wed, 02 Dec 2026 12:25:16 +0000</pubDate>
-            <sparkle:version>0.2.3</sparkle:version>
-            <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/pablopunk/batuta/releases/download/v0.2.3/Batuta.zip" length="1571600" type="application/octet-stream" sparkle:edSignature="a6Wl+lFzS/0VfMYy/mrprw25d6COl8kYmmm+ucnx5+odoYPGE1nnbQQgJ6aROGVhjrDbNKxhrl/Mu9kASlZ/Cg=="/>
         </item>
     </channel>
 </rss>
