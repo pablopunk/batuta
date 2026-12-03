@@ -1,5 +1,5 @@
-/* Runs in the headless Chrome that generate.mjs starts. It draws the glass icons and the review sheet from MARKS. */
-/* global MARKS */
+/* Runs in the headless Chrome that generate.mjs starts. It draws the app icon and its review sheet from GLASS_SHAPES. */
+/* global GLASS_SHAPES */
 
 /** The shipped icon's blue, from assets/AppIcon.icon/icon.json. */
 const TILE = ['#3fa2ff', '#1167e8'];
@@ -145,7 +145,7 @@ function paintTile(context) {
 }
 
 /** Drawn at 1024 and halved step by step, so the fine dots average instead of aliasing at small sizes. */
-function appIcon(direction, size, rounded) {
+function appIcon(size, rounded) {
   const large = makeCanvas(1024, 1024);
   const context = large.getContext('2d');
   context.scale(10.24, 10.24);
@@ -155,7 +155,7 @@ function appIcon(direction, size, rounded) {
     context.clip();
   }
   paintTile(context);
-  for (const shape of direction.glass) paintGlassShape(context, shape);
+  for (const shape of GLASS_SHAPES) paintGlassShape(context, shape);
   let current = large;
   while (current.width > size) {
     const next = makeCanvas(Math.max(size, current.width / 2), Math.max(size, current.width / 2));
@@ -167,107 +167,44 @@ function appIcon(direction, size, rounded) {
   return current;
 }
 
-function dottedMark(mark, pixels, color) {
-  const canvas = makeCanvas(pixels, pixels);
-  const context = canvas.getContext('2d');
-  context.scale(pixels / mark.box, pixels / mark.box);
-  context.fillStyle = color;
-  for (const { x, y, r } of mark.dots) circle(context, x, y, r);
-  return canvas;
-}
+const SHEET = { width: 500, height: 900, margin: 40, faint: '#a89b8c', back: '#141110' };
+const SIZES = [1024, 512, 256, 128, 64, 32, 16];
 
-const SHEET = { column: 470, margin: 40, ink: '#f3ebe0', faint: '#a89b8c', back: '#141110' };
-
-function label(context, text, x, y, color = SHEET.faint, size = 13) {
+function label(context, text, x, y, color) {
   context.fillStyle = color;
-  context.font = `${size}px -apple-system, system-ui, sans-serif`;
+  context.font = '11px -apple-system, system-ui, sans-serif';
   context.fillText(text, x, y);
 }
 
-function panel(context, x, y, width, height, color) {
-  context.fillStyle = color;
-  context.beginPath();
-  context.roundRect(x, y, width, height, 12);
-  context.fill();
-}
-
-/** Real-size icons on a dark and a light panel. */
-function paintSizes(context, icons, x, y) {
-  const sizes = [128, 64, 32, 16];
-  for (const [row, color] of [
-    [0, '#2a2522'],
-    [1, '#f1ede8'],
-  ]) {
-    const top = y + row * 160;
-    panel(context, x, top, SHEET.column - 30, 148, color);
-    let left = x + 14;
-    for (const size of sizes) {
-      context.drawImage(icons[size], left, top + 10 + (128 - size) / 2);
-      label(context, `${size}`, left, top + 140, row ? '#77695c' : SHEET.faint, 11);
-      left += size + 26;
-    }
-  }
-}
-
-/** The dotted marks in menu bars at their real pixels, then blown up eight times so each dot can be judged. */
-function paintMenuBars(context, direction, x, y) {
-  const bars = [
-    ['#26242b', '#ffffff'],
-    ['#eceaf0', '#000000'],
-  ];
-  for (const [index, [back, ink]] of bars.entries()) {
-    const top = y + index * 44;
-    panel(context, x, top, SHEET.column - 30, 36, back);
-    context.drawImage(dottedMark(direction.dots.full, 32, ink), x + 16, top + 2);
-    context.drawImage(dottedMark(direction.dots.small, 16, ink), x + 66, top + 10);
-    context.drawImage(dottedMark(direction.dots.full, 32, '#f5b400'), x + 102, top + 2);
-    label(context, index ? '2x  ·  1x  ·  gold' : '16 pt at 2x  ·  1x  ·  gold', x + 150, top + 23, index ? '#6f6a77' : '#a8a3b0', 11);
-  }
-  const zoomTop = y + 96;
-  for (const [index, [mark, pixels]] of [
-    [direction.dots.full, 32],
-    [direction.dots.small, 16],
-  ].entries()) {
-    const zoom = index ? 12 : 6;
-    const left = x + index * 222;
-    panel(context, left, zoomTop, 208, 208, '#0b0908');
-    context.imageSmoothingEnabled = false;
-    context.drawImage(dottedMark(mark, pixels, '#fff3df'), left + 8, zoomTop + 8, pixels * zoom, pixels * zoom);
-    context.imageSmoothingEnabled = true;
-    label(context, index ? `1x, ${mark.dots.length} dots, 16 px` : `2x, ${mark.dots.length} dots, 32 px`, left + 10, zoomTop + 224, SHEET.faint, 11);
-  }
-}
-
-function reviewSheet(rendered) {
-  const width = SHEET.margin * 2 + SHEET.column * MARKS.length;
-  const canvas = makeCanvas(width, 1420);
+/** The icon large, then at its real small sizes on a dark and a light panel. */
+function reviewSheet(icons) {
+  const canvas = makeCanvas(SHEET.width, SHEET.height);
   const context = canvas.getContext('2d');
   context.fillStyle = SHEET.back;
-  context.fillRect(0, 0, width, canvas.height);
-  for (const [index, direction] of MARKS.entries()) {
-    const x = SHEET.margin + index * SHEET.column;
-    label(context, `${String.fromCharCode(65 + index)}  ${direction.name}`, x, 58, SHEET.ink, 26);
-    label(context, direction.note, x, 84, SHEET.faint, 12);
-    context.drawImage(rendered[direction.key][1024], x, 110, 420, 420);
-    paintSizes(context, rendered[direction.key], x, 560);
-    paintMenuBars(context, direction, x, 900);
+  context.fillRect(0, 0, SHEET.width, SHEET.height);
+  context.drawImage(icons[1024], SHEET.margin, SHEET.margin, 420, 420);
+  for (const [row, [panel, ink]] of [
+    ['#2a2522', SHEET.faint],
+    ['#f1ede8', '#77695c'],
+  ].entries()) {
+    const top = 500 + row * 180;
+    context.fillStyle = panel;
+    context.beginPath();
+    context.roundRect(SHEET.margin, top, 420, 160, 12);
+    context.fill();
+    let left = SHEET.margin + 14;
+    for (const size of [128, 64, 32, 16]) {
+      context.drawImage(icons[size], left, top + 14 + (128 - size) / 2);
+      label(context, `${size}`, left, top + 152, ink);
+      left += size + 30;
+    }
   }
   return canvas;
 }
 
 function drawEverything() {
-  const rendered = Object.fromEntries(
-    MARKS.map((direction) => [
-      direction.key,
-      Object.fromEntries([1024, 128, 64, 32, 16].map((size) => [size, appIcon(direction, size, true)])),
-    ]),
-  );
-  const art = { sheet: reviewSheet(rendered) };
-  for (const direction of MARKS) {
-    for (const size of [1024, 128, 64, 32, 16]) art[`${direction.key}-${size}`] = rendered[direction.key][size];
-    art[`${direction.key}-menu-bar@2x`] = dottedMark(direction.dots.full, 32, '#000');
-    art[`${direction.key}-menu-bar`] = dottedMark(direction.dots.small, 16, '#000');
-  }
+  const icons = Object.fromEntries(SIZES.map((size) => [size, appIcon(size, true)]));
+  const art = { sheet: reviewSheet(icons), ...Object.fromEntries(SIZES.map((size) => [`icon-${size}`, icons[size]])) };
   const output = document.createElement('pre');
   output.id = 'art';
   output.textContent = JSON.stringify(Object.fromEntries(Object.entries(art).map(([name, canvas]) => [name, canvas.toDataURL('image/png')])));
