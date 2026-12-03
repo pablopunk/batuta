@@ -42,8 +42,7 @@ for (const direction of directions) {
   const full = measure(direction.dots.full);
   const small = measure(direction.dots.small);
   console.log(
-    `${direction.key}: shaft edges ${direction.angles.upper}° and ${direction.angles.lower}°; ` +
-      `2x mark ${full.count} dots, smallest dot ${full.smallestDot} px, gap ${full.smallestGap} px; ` +
+    `${direction.key}: 2x mark ${full.count} dots, smallest dot ${full.smallestDot} px, gap ${full.smallestGap} px; ` +
       `1x mark ${small.count} dots, smallest dot ${(small.smallestDot * 16) / 26} px`,
   );
 }

@@ -1,25 +1,26 @@
 /* Runs in the headless Chrome that generate.mjs starts. It draws the glass icons and the review sheet from MARKS. */
 /* global MARKS */
 
-const LOOKS = {
-  amber: [
-    [0, '#ffd688'],
-    [0.31, '#965424'],
-    [0.53, '#754019'],
-    [0.72, '#b16e32'],
-    [1, '#f8af59'],
-  ],
-};
+/** The shipped icon's blue, from assets/AppIcon.icon/icon.json. */
+const TILE = ['#3fa2ff', '#1167e8'];
+const GLASS = [
+  [0, '#ffffff'],
+  [0.31, '#cfe6ff'],
+  [0.53, '#a9d2ff'],
+  [0.72, '#c4e1ff'],
+  [1, '#f4faff'],
+];
+const ETCHED_DOT = '#3d8ff0';
 const EDGE = [
-  [0, '#fff7d3'],
-  [0.4, '#ffe7a4'],
-  [0.67, '#a56534'],
-  [1, '#ffd48c'],
+  [0, '#ffffff'],
+  [0.4, '#f1f8ff'],
+  [0.67, '#7db8f7'],
+  [1, '#e6f3ff'],
 ];
 const INNER_LIGHT = [
-  [0, '#fff1c466'],
-  [0.5, '#ffcf8326'],
-  [1, '#ffcf8355'],
+  [0, '#ffffffaa'],
+  [0.5, '#ffffff33'],
+  [1, '#ffffff77'],
 ];
 
 function makeCanvas(width, height) {
@@ -44,7 +45,7 @@ function circle(context, x, y, radius) {
 function paintEtchedDots(context, path, opacity) {
   context.save();
   context.clip(path);
-  context.fillStyle = '#ffdf9a';
+  context.fillStyle = ETCHED_DOT;
   for (let y = 0; y < 100; y += 1.52) {
     for (let x = 0; x < 100; x += 1.52) {
       context.globalAlpha = opacity * (0.15 + 0.5 * Math.sin(x * 0.12 + y * 0.14) ** 2);
@@ -54,15 +55,15 @@ function paintEtchedDots(context, path, opacity) {
   context.restore();
 }
 
-/** A soft espresso shadow, so a shape in front lifts off the glass behind it. Shadows ignore the canvas scale. */
+/** A soft navy shadow, so a shape in front lifts off the glass behind it. Shadows ignore the canvas scale. */
 function paintShadow(context, path) {
   const pixelsPerUnit = context.getTransform().a;
   context.save();
-  context.shadowColor = '#0d0703d0';
+  context.shadowColor = '#06357d80';
   context.shadowBlur = 3 * pixelsPerUnit;
   context.shadowOffsetX = 0.8 * pixelsPerUnit;
   context.shadowOffsetY = 1.6 * pixelsPerUnit;
-  context.fillStyle = '#1a0f08';
+  context.fillStyle = '#2f86ea';
   context.fill(path);
   context.restore();
 }
@@ -73,7 +74,7 @@ function paintGlassShape(context, shape) {
   if (shape.shadow) paintShadow(context, path);
   context.save();
   context.globalAlpha = opacity;
-  context.fillStyle = gradient(context, shape.light, LOOKS[shape.look]);
+  context.fillStyle = gradient(context, shape.light, GLASS);
   context.fill(path);
   context.restore();
   paintEtchedDots(context, path, opacity);
@@ -90,13 +91,13 @@ function paintGlassShape(context, shape) {
 }
 
 function paintCornerDots(context) {
-  context.fillStyle = '#edd0a3';
+  context.fillStyle = '#e4f2ff';
   for (let y = 5; y < 97; y += 3.75) {
     for (let x = 5; x < 97; x += 3.75) {
       const distance = Math.min(Math.hypot(x - 9, y - 10), Math.hypot(x - 91, y - 90));
       const strength = Math.max(0, 1 - distance / 39);
       if (strength === 0) continue;
-      context.globalAlpha = 0.57 * strength ** 1.4;
+      context.globalAlpha = 0.5 * strength ** 1.4;
       circle(context, x, y, 0.26 + 0.67 * strength);
     }
   }
@@ -105,25 +106,23 @@ function paintCornerDots(context) {
 
 function paintBackGlow(context) {
   const glow = context.createRadialGradient(52, 50, 0, 52, 50, 44);
-  glow.addColorStop(0, '#b5651f70');
-  glow.addColorStop(0.5, '#75431c38');
-  glow.addColorStop(1, '#75431c00');
+  glow.addColorStop(0, '#8fd0ff60');
+  glow.addColorStop(0.5, '#5fb2ff30');
+  glow.addColorStop(1, '#5fb2ff00');
   context.fillStyle = glow;
   context.fillRect(0, 0, 100, 100);
 }
 
 function paintTile(context) {
-  context.fillStyle = gradient(context, [4, 0, 85, 100], [
-    [0, '#6c4a33'],
-    [0.22, '#382219'],
-    [0.65, '#21160f'],
-    [1, '#4e2f1e'],
+  context.fillStyle = gradient(context, [0, 0, 0, 100], [
+    [0, TILE[0]],
+    [1, TILE[1]],
   ]);
   context.fillRect(0, 0, 100, 100);
   context.fillStyle = gradient(context, [0, 0, 0, 88], [
-    [0, '#ffdea758'],
-    [0.18, '#ffdea711'],
-    [1, '#ffdea700'],
+    [0, '#ffffff40'],
+    [0.18, '#ffffff0d'],
+    [1, '#ffffff00'],
   ]);
   context.fillRect(0, 0, 100, 100);
   paintBackGlow(context);
@@ -136,10 +135,10 @@ function paintTile(context) {
   context.beginPath();
   context.roundRect(0.8, 0.8, 98.4, 98.4, 22.3);
   context.strokeStyle = gradient(context, [6, 0, 92, 100], [
-    [0, '#ffdfb4b0'],
-    [0.36, '#aa785271'],
-    [0.64, '#ac75422a'],
-    [1, '#e6a96990'],
+    [0, '#ffffffb0'],
+    [0.36, '#d5ebff60'],
+    [0.64, '#a9d4ff2a'],
+    [1, '#cfe8ff80'],
   ]);
   context.lineWidth = 1.2;
   context.stroke();
