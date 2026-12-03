@@ -113,7 +113,7 @@ enum StageLayout {
     /// The screen's visible frame, in top-left coordinates, minus the side where Stage Manager lives when room is left for it.
     private static func usableArea(on screen: NSScreen, leavingRoom: Bool, besides strip: StageStrip?) -> CGRect {
         let visible = screen.visibleFrame.convertedFromAppKit.insetBy(dx: gap, dy: gap)
-        guard leavingRoom else { return visible }
+        guard leavingRoom, otherStagesExist(on: screen, besides: strip) else { return visible }
         let isOnLeftEdge = strip?.isOnLeftEdge ?? true
         let measuredWidth = strip.flatMap { $0.items.isEmpty ? nil : $0 }.map { isOnLeftEdge ? $0.thumbnailsFrame.maxX - visible.minX : visible.maxX - $0.thumbnailsFrame.minX }
         let stripWidth = stripRoom.width(measured: measuredWidth, onScreen: stripRoomKey(screen, isOnLeftEdge: isOnLeftEdge), fallback: fallbackStripWidth)
@@ -122,6 +122,13 @@ enum StageLayout {
             return CGRect(x: visible.minX + stripWidth, y: visible.minY, width: visible.width - stripWidth, height: visible.height)
         }
         return CGRect(x: visible.minX, y: visible.minY, width: visible.width - stripWidth, height: visible.height)
+    }
+
+    /// Stage Manager empties its strip both when no other stage exists and when it hides the strip behind a window,
+    /// so an empty strip is checked against the windows kept out of the current stage.
+    private static func otherStagesExist(on screen: NSScreen, besides strip: StageStrip?) -> Bool {
+        if let strip, !strip.items.isEmpty { return true }
+        return StageWindows.windowsOutsideCurrentStage().contains { self.screen(containing: $0.frame) == screen }
     }
 
     private static var stripRoom = StripRoom()

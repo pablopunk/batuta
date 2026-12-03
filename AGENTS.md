@@ -42,7 +42,7 @@ Pick the default mode for every stage in the Tiling tab (saved as `tiling.mode` 
 
 An Accessibility value Batuta cannot read never makes a window float. The traits are read when a window first shows, once more 0.3 s later, then kept by window ID.
 
-**Don't cover Stage Manager** (`tiling.leaveRoomForStageManager`, on by default) keeps windows clear of Stage Manager. Turn it off to tile over the whole screen.
+**Don't cover Stage Manager** (`tiling.leaveRoomForStageManager`, on by default) keeps windows clear of Stage Manager. With no other stage on that screen there is nothing to keep clear, so windows use the whole width. Turn it off to tile over the whole screen.
 
 The Laptop settings (`tiling`) apply to every screen. Turn on **Own settings** in the External tab (`externalScreensHaveOwnTiling`) to give external screens their own `externalTiling`.
 

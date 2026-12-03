@@ -37,6 +37,15 @@ enum StageWindows {
             .first
     }
 
+    /// Windows of other stages: minimized, drawn as thumbnails, or not drawn while the strip hides. Accessibility lists only this Space's windows.
+    static func windowsOutsideCurrentStage() -> [StageWindow] {
+        let boundsByID = Dictionary(onScreenNormalWindows().map { ($0.id, $0.bounds) }, uniquingKeysWith: { first, _ in first })
+        return NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && !$0.isHidden && $0.processIdentifier != getpid() }
+            .flatMap { standardWindows(of: $0.processIdentifier) }
+            .filter { !isShownFullSize($0, bounds: boundsByID[$0.id]) }
+    }
+
     /// Where the small window pictures are drawn inside the strip, which is narrower than the strip buttons.
     static func thumbnailBounds(inside stripItemFrames: [CGRect]) -> CGRect? {
         onScreenNormalWindows()
