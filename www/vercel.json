@@ -1,9 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
-  "rewrites": [
-    { "source": "/count.js", "destination": "https://gc.zgo.at/count.js" },
-    { "source": "/goat", "destination": "https://batuta.goatcounter.com/count" }
-  ]
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
 }

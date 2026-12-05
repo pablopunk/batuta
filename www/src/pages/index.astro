@@ -13,7 +13,7 @@ const isProd = import.meta.env.PROD;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <SeoHead />
-    {isProd ? <><script data-goatcounter="/goat" async src="/count.js" is:inline /><script defer src="https://hello.notflix.us/hello.js" data-website-id="a6b149df-052f-4df8-aaf0-92b15ee6513c" is:inline></script></> : null}
+    {isProd ? <script defer src="https://hello.notflix.us/hello.js" data-website-id="a6b149df-052f-4df8-aaf0-92b15ee6513c" is:inline></script> : null}
     <script is:inline>
       try {
         const theme = localStorage.getItem("theme");
