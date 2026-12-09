@@ -79,6 +79,8 @@ if [[ -f "$APP_ICON_FILE" ]]; then
   cp "$APP_ICON_FILE" "$STAGING_APP_DIR/Contents/Resources/$APP_ICON_NAME.icns"
 fi
 
+cp "$ROOT"/assets/menubar/MenuBarIconTemplate*.png "$STAGING_APP_DIR/Contents/Resources/"
+
 if [[ -f "$ROOT/assets/minimal-icon.png" ]]; then
   cp "$ROOT/assets/minimal-icon.png" "$STAGING_APP_DIR/Contents/Resources/minimal-icon.png"
 fi

@@ -21,8 +21,19 @@ struct BatutaApp: App {
 @MainActor
 extension NSImage {
     static let menuBarIcon: NSImage = {
-        let image = NSImage(systemSymbolName: "rectangle.leftthird.inset.filled", accessibilityDescription: "Batuta") ?? NSImage()
+        let image = bundledMenuBarIcon ?? symbolMenuBarIconForUnbundledRuns
         image.isTemplate = true
+        image.accessibilityDescription = "Batuta"
         return image
     }()
+
+    private static var bundledMenuBarIcon: NSImage? {
+        guard let image = Bundle.main.image(forResource: "MenuBarIconTemplate") else { return nil }
+        image.size = NSSize(width: 18, height: 18)
+        return image
+    }
+
+    private static var symbolMenuBarIconForUnbundledRuns: NSImage {
+        NSImage(systemSymbolName: "macwindow.on.rectangle", accessibilityDescription: "Batuta") ?? NSImage()
+    }
 }

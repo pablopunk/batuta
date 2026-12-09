@@ -1,4 +1,4 @@
-.PHONY: build run test icons build-release release appcast generate-keys
+.PHONY: build run test build-release release appcast generate-keys
 
 build:
 	INSTALL_APP=0 bash ./scripts/build-app.sh
@@ -8,10 +8,6 @@ run:
 
 test:
 	swift test
-
-icons:
-	node scripts/brand/generate.mjs
-	bash ./scripts/generate-icons.sh
 
 build-release:
 	CONFIGURATION=release INSTALL_APP=0 bash ./scripts/build-release.sh

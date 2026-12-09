@@ -7,7 +7,7 @@
 * Stage Manager's strip is `com.apple.WindowManager` → AX element with identifier `sm.strip` → `AXButton` children. `AXPress` on them is ignored, so a stage opens by focusing the window whose CG thumbnail sits inside the button.
 * Hiding the menu bar icon must never make the app unreachable; reopening the app restores it.
 - Stage Manager hides the strip when windows reach the screen edge. While picking, `StageStripReveal` parks the pointer on that edge with a real mouse-move event and puts it back after the action; keep it that way rather than drawing our own strip.
-- The app icon's only source is `scripts/brand/icon.mjs` (geometry) and `scripts/brand/art.js` (dotted glass look). After changing either, run `make icons` and commit everything it regenerates (`assets/AppIcon.icon`, `assets/AppIcon.icns`, `assets/AppIcon.png`, `www/public/icon.png`); never edit those by hand. The menu bar keeps its SF Symbol.
+- The "Scattered Windows" icon's source is `assets/brand/icon.json` (with `tile.svg`); its exported files are `assets/AppIcon.icns`, `assets/AppIcon.png`, `assets/menubar/MenuBarIconTemplate*.png` (bundled by `build-app.sh`, falls back to an SF Symbol when unbundled), and `www/public/{icon.png,favicon.svg,favicon.ico,apple-touch-icon.png}`. Replace them together, and keep the website demo's menu bar SVG (`www/src/demo/MenuBar.tsx`) matching the template.
 
 ## Behavior
 
