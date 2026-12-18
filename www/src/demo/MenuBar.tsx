@@ -1,16 +1,11 @@
 const MENUS = ["File", "Edit", "View", "Window", "Help"];
 
 const BatutaIcon = () => (
-  <svg width="17" height="15" viewBox="5 4.5 24 23" aria-label="Batuta">
-    <mask id="batuta-icon-gap">
-      <rect x="0" y="0" width="34" height="32" fill="white" />
-      <rect x="7" y="15" width="18" height="13" rx="2.5" fill="black" />
-    </mask>
-    <g mask="url(#batuta-icon-gap)" fill="currentColor">
-      <rect x="5.5" y="5" width="16" height="11" rx="1.5" />
-      <rect x="12.5" y="9.5" width="16" height="11" rx="1.5" />
-    </g>
-    <rect x="8" y="16" width="16" height="11" rx="1.5" fill="currentColor" />
+  <svg width="18" height="18" viewBox="0 0 36 36" aria-label="Batuta">
+    <path
+      d="M7 6h19v4H13v7H9v2H7z M14 11h19v12h-6v-6H14z M10 19h16v12H10z"
+      fill="currentColor"
+    />
   </svg>
 );
 
